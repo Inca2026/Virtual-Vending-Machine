@@ -1,5 +1,6 @@
+const FORM_BASE = "https://google.com";
 const FORM_ID = "1FAIpQLSfDI42dMMnBYtdRuPzyNfomB-WFyy_ndr0G88-ny3bBxRb1Hw";
-const GOOGLE_FORM_ENDPOINT = `https://google.com{FORM_ID}/formResponse`;
+const GOOGLE_FORM_ENDPOINT = FORM_BASE + FORM_ID + "/formResponse";
 
 let stock = [];
 let currentCode = "";
@@ -20,12 +21,11 @@ function renderMachine() {
   grid.innerHTML = "";
   stock.forEach(item => {
     const slot = document.createElement('div');
-    slot.className = `slot ${item.inStock ? '' : 'sold-out'}`;
-    slot.innerHTML = `
-      <div class="can" style="background:${item.color}">${item.name}</div>
-      <div class="slot-tag">${item.code} | $${item.price.toFixed(2)}</div>
-      <small>${item.inStock ? 'Available' : 'SOLD OUT'}</small>
-    `;
+    slot.className = "slot " + (item.inStock ? "" : "sold-out");
+    slot.innerHTML =
+      '<div class="can" style="background:' + item.color + '">' + item.name + '</div>' +
+      '<div class="slot-tag">' + item.code + ' | $' + item.price.toFixed(2) + '</div>' +
+      '<small>' + (item.inStock ? 'Available' : 'SOLD OUT') + '</small>';
     grid.appendChild(slot);
   });
 }
@@ -60,7 +60,7 @@ function addSelection() {
   }
 
   cart.push(item);
-  updateScreen(`ADDED ${item.name.toUpperCase()}`);
+  updateScreen("ADDED " + item.name.toUpperCase());
   currentCode = "";
   renderCart();
 }
@@ -73,10 +73,9 @@ function renderCart() {
   cart.forEach((item, index) => {
     total += item.price;
     const li = document.createElement('li');
-    li.innerHTML = `
-      <span>${item.name} ($${item.price.toFixed(2)})</span>
-      <span style="color:#e74c3c;cursor:pointer" onclick="removeItem(${index})">✖</span>
-    `;
+    li.innerHTML =
+      '<span>' + item.name + ' ($' + item.price.toFixed(2) + ')</span>' +
+      '<span style="color:#e74c3c;cursor:pointer" onclick="removeItem(' + index + ')">✖</span>';
     list.appendChild(li);
   });
 
@@ -94,7 +93,7 @@ function openCheckout() {
   const summary = document.getElementById('checkout-summary');
   const total = cart.reduce((sum, item) => sum + item.price, 0);
   
-  summary.innerHTML = `<p><strong>Items (${cart.length}):</strong> ${cart.map(i => i.name).join(', ')}</p>`;
+  summary.innerHTML = '<p><strong>Items (' + cart.length + '):</strong> ' + cart.map(i => i.name).join(', ') + '</p>';
   document.getElementById('modal-total').innerText = total.toFixed(2);
   document.getElementById('status-msg').innerHTML = "";
   document.getElementById('checkout-modal').classList.remove('hidden');
@@ -118,14 +117,13 @@ function submitOrder() {
   const totalItems = cart.length;
   const totalPrice = cart.reduce((sum, item) => sum + item.price, 0).toFixed(2);
   const itemNames = cart.map(i => i.name).join(", ");
-  const orderSummary = `${itemNames} ($${totalPrice})`;
+  const orderSummary = itemNames + " ($" + totalPrice + ")";
 
   const btn = document.getElementById('submit-order-btn');
   btn.disabled = true;
   statusMsg.style.color = "#333";
   statusMsg.innerText = "Sending order...";
 
-  // Create hidden iframe target
   let iframe = document.getElementById('hidden-form-target');
   if (!iframe) {
     iframe = document.createElement('iframe');
@@ -135,7 +133,6 @@ function submitOrder() {
     document.body.appendChild(iframe);
   }
 
-  // Build real HTML form with Google's required hidden metadata fields
   const form = document.createElement('form');
   form.action = GOOGLE_FORM_ENDPOINT;
   form.method = 'POST';
@@ -162,26 +159,16 @@ function submitOrder() {
   form.submit();
   document.body.removeChild(form);
 
-  // Build direct test URL so you can inspect or click it if needed
-  const params = new URLSearchParams({
-    "entry.217567430": customerName,
-    "entry.1629560671": pickupTime,
-    "entry.285189221": totalItems,
-    "entry.1387220891": orderSummary,
-    "submit": "Submit"
-  });
-  const directTestLink = `${GOOGLE_FORM_ENDPOINT}?${params.toString()}`;
-
   setTimeout(() => {
     statusMsg.style.color = "#27ae60";
-    statusMsg.innerHTML = `
-      ✅ Order sent for ${customerName}!<br>
-      <small><a href="${directTestLink}" target="_blank" style="color:#2980b9;">Verify built link</a></small>
-    `;
+    statusMsg.innerText = "✅ Order sent for " + customerName + "! Pick up at " + pickupTime;
     cart = [];
     document.getElementById('customer-name').value = "";
     renderCart();
     updateScreen("THANK YOU!");
-    btn.disabled = false;
+    setTimeout(() => {
+      closeCheckout();
+      btn.disabled = false;
+    }, 2000);
   }, 700);
 }

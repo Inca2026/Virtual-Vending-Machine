@@ -1,6 +1,6 @@
 const FORM_BASE = "https://google.com";
 const FORM_ID = "1FAIpQLSfDI42dMMnBYtdRuPzyNfomB-WFyy_ndr0G88-ny3bBxRb1Hw";
-const GOOGLE_FORM_ENDPOINT = FORM_BASE + FORM_ID + "/formResponse";
+const VIEWFORM_URL = FORM_BASE + FORM_ID + "/viewform";
 
 let stock = [];
 let currentCode = "";
@@ -119,56 +119,26 @@ function submitOrder() {
   const itemNames = cart.map(i => i.name).join(", ");
   const orderSummary = itemNames + " ($" + totalPrice + ")";
 
-  const btn = document.getElementById('submit-order-btn');
-  btn.disabled = true;
-  statusMsg.style.color = "#333";
-  statusMsg.innerText = "Sending order...";
-
-  let iframe = document.getElementById('hidden-form-target');
-  if (!iframe) {
-    iframe = document.createElement('iframe');
-    iframe.name = 'hidden-form-target';
-    iframe.id = 'hidden-form-target';
-    iframe.style.display = 'none';
-    document.body.appendChild(iframe);
-  }
-
-  const form = document.createElement('form');
-  form.action = GOOGLE_FORM_ENDPOINT;
-  form.method = 'POST';
-  form.target = 'hidden-form-target';
-
-  const fields = {
+  const params = new URLSearchParams({
+    "usp": "pp_url",
     "entry.217567430": customerName,
     "entry.1629560671": pickupTime,
     "entry.285189221": totalItems,
-    "entry.1387220891": orderSummary,
-    "fvv": "1",
-    "pageHistory": "0"
-  };
+    "entry.1387220891": orderSummary
+  });
 
-  for (const [key, value] of Object.entries(fields)) {
-    const input = document.createElement('input');
-    input.type = 'hidden';
-    input.name = key;
-    input.value = value;
-    form.appendChild(input);
-  }
+  const completedFormUrl = VIEWFORM_URL + "?" + params.toString();
 
-  document.body.appendChild(form);
-  form.submit();
-  document.body.removeChild(form);
+  // Open the pre-filled Google Form in a new tab
+  window.open(completedFormUrl, "_blank");
 
-  setTimeout(() => {
-    statusMsg.style.color = "#27ae60";
-    statusMsg.innerText = "✅ Order sent for " + customerName + "! Pick up at " + pickupTime;
-    cart = [];
-    document.getElementById('customer-name').value = "";
-    renderCart();
-    updateScreen("THANK YOU!");
-    setTimeout(() => {
-      closeCheckout();
-      btn.disabled = false;
-    }, 2000);
-  }, 700);
+  statusMsg.style.color = "#27ae60";
+  statusMsg.innerHTML =
+    '✅ Form opened in a new tab! Click <strong>Submit</strong> there to finish.<br>' +
+    '<small><a href="' + completedFormUrl + '" target="_blank" style="color:#2980b9;">Click here if the tab was blocked</a></small>';
+
+  cart = [];
+  document.getElementById('customer-name').value = "";
+  renderCart();
+  updateScreen("THANK YOU!");
 }

@@ -1,11 +1,11 @@
 [
-  { "code": "A1", "name": "Cola", "price": 1.50, "color": "#d32f2f", "inStock": true },
-  { "code": "A2", "name": "Diet Cola", "price": 1.50, "color": "#757575", "inStock": true },
-  { "code": "A3", "name": "Lemon-Lime", "price": 1.50, "color": "#388e3c", "inStock": true },
-  { "code": "B1", "name": "Orange Soda", "price": 1.50, "color": "#f57c00", "inStock": true },
-  { "code": "B2", "name": "Root Beer", "price": 1.75, "color": "#5d4037", "inStock": true },
-  { "code": "B3", "name": "Grape Soda", "price": 1.50, "color": "#7b1fa2", "inStock": false },
-  { "code": "C1", "name": "Iced Tea", "price": 2.00, "color": "#fbc02d", "inStock": true },
-  { "code": "C2", "name": "Fruit Punch", "price": 1.75, "color": "#c2185b", "inStock": true },
-  { "code": "C3", "name": "Water", "price": 1.00, "color": "#0288d1", "inStock": true }
+  { "code": "A1", "name": "Dr. Pepper", "price": 2.00, "color": "7A0000", "inStock": true },
+  { "code": "A2", "name": "Mountain Dew", "price": 2.00, "color": "#94C93D", "inStock": true },
+  { "code": "A3", "name": "Sprite", "price": 2.00, "color": "#388e3c", "inStock": true },
+  { "code": "B1", "name": "Empty", "price": 0, "color": "#808080", "inStock": false },
+  { "code": "B2", "name": "Empty", "price": 0, "color": "#808080", "inStock": false },
+  { "code": "B3", "name": "Empty", "price": 0, "color": "#808080", "inStock": false },
+  { "code": "C1", "name": "Empty", "price": 0, "color": "#808080", "inStock": false },
+  { "code": "C2", "name": "Empty", "price": 0, "color": "#808080", "inStock": false },
+  { "code": "C3", "name": "Empty", "price": 0, "color": "#808080", "inStock": false }
 ]

@@ -1,5 +1,5 @@
 [
-  { "code": "A1", "name": "Dr. Pepper", "price": 2.00, "color": "7A0000", "inStock": true },
+  { "code": "A1", "name": "Dr. Pepper", "price": 2.00, "color": "#7A0000", "inStock": true },
   { "code": "A2", "name": "Mountain Dew", "price": 2.00, "color": "#94C93D", "inStock": true },
   { "code": "A3", "name": "Sprite", "price": 2.00, "color": "#388e3c", "inStock": true },
   { "code": "B1", "name": "Empty", "price": 0, "color": "#808080", "inStock": false },

@@ -1,17 +1,17 @@
 // ==========================================
-// GOOGLE FORM CONFIGURATION (EDIT THESE 4 LINES)
+// GOOGLE FORM CONFIGURATION (READY TO USE)
 // ==========================================
 const GOOGLE_FORM_URL = "https://google.com";
-const ENTRY_PICKUP_TIME = "entry.111111111"; // Replace with your Pickup Time entry ID
-const ENTRY_TOTAL_ITEMS = "entry.222222222"; // Replace with your Total Items entry ID
-const ENTRY_ORDER_DETAILS = "entry.333333333"; // Optional: Item list & total price
+const ENTRY_CUSTOMER_NAME = "entry.217567430";
+const ENTRY_PICKUP_TIME   = "entry.1629560671";
+const ENTRY_TOTAL_ITEMS   = "entry.285189221";
+const ENTRY_ORDER_DETAILS = "entry.1387220891";
 // ==========================================
 
 let stock = [];
 let currentCode = "";
 let cart = [];
 
-// Load stock.json on startup
 fetch('stock.json')
   .then(res => res.json())
   .then(data => {
@@ -112,6 +112,15 @@ function closeCheckout() {
 }
 
 function submitOrder() {
+  const customerName = document.getElementById('customer-name').value.trim();
+  const statusMsg = document.getElementById('status-msg');
+
+  if (!customerName) {
+    statusMsg.style.color = "#e74c3c";
+    statusMsg.innerText = "⚠️ Please enter your name first.";
+    return;
+  }
+
   const pickupTime = document.getElementById('pickup-time').value;
   const totalItems = cart.length;
   const totalPrice = cart.reduce((sum, item) => sum + item.price, 0).toFixed(2);
@@ -119,9 +128,11 @@ function submitOrder() {
 
   const btn = document.getElementById('submit-order-btn');
   btn.disabled = true;
-  document.getElementById('status-msg').innerText = "Sending order...";
+  statusMsg.style.color = "#333";
+  statusMsg.innerText = "Sending order...";
 
   const formData = new URLSearchParams();
+  formData.append(ENTRY_CUSTOMER_NAME, customerName);
   formData.append(ENTRY_PICKUP_TIME, pickupTime);
   formData.append(ENTRY_TOTAL_ITEMS, totalItems);
   formData.append(ENTRY_ORDER_DETAILS, `${itemNames} ($${totalPrice})`);
@@ -132,9 +143,10 @@ function submitOrder() {
     body: formData
   })
   .then(() => {
-    document.getElementById('status-msg').style.color = "#27ae60";
-    document.getElementById('status-msg').innerText = "✅ Order sent! Pick up at " + pickupTime;
+    statusMsg.style.color = "#27ae60";
+    statusMsg.innerText = `✅ Order sent for ${customerName}! Pick up at ${pickupTime}`;
     cart = [];
+    document.getElementById('customer-name').value = "";
     renderCart();
     updateScreen("THANK YOU!");
     setTimeout(() => {
@@ -143,8 +155,8 @@ function submitOrder() {
     }, 2000);
   })
   .catch(() => {
-    document.getElementById('status-msg').style.color = "#e74c3c";
-    document.getElementById('status-msg').innerText = "Error sending order. Check Form URL.";
+    statusMsg.style.color = "#e74c3c";
+    statusMsg.innerText = "Error sending order. Check Form URL.";
     btn.disabled = false;
   });
 }

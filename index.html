@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Virtual Vending Machine</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="vending-machine">
+    <!-- Glass Display Window -->
+    <div class="glass-window" id="shelf-grid">
+      <!-- Sodas load here from stock.json -->
+    </div>
+
+    <!-- Side Control Panel -->
+    <div class="control-panel">
+      <div class="brand-header">VIRTUAL VENDING</div>
+      
+      <!-- Digital Screen -->
+      <div class="led-display" id="led-screen">ENTER CODE</div>
+
+      <!-- Keypad -->
+      <div class="keypad">
+        <button onclick="pressKey('A')">A</button>
+        <button onclick="pressKey('B')">B</button>
+        <button onclick="pressKey('C')">C</button>
+        <button onclick="pressKey('1')">1</button>
+        <button onclick="pressKey('2')">2</button>
+        <button onclick="pressKey('3')">3</button>
+        <button class="btn-clear" onclick="clearCode()">CLR</button>
+        <button class="btn-add" onclick="addSelection()">ADD</button>
+      </div>
+
+      <!-- Cart Summary -->
+      <div class="cart-box">
+        <h4>Your Order (<span id="cart-count">0</span>)</h4>
+        <ul id="cart-list"></ul>
+        <div class="cart-total">Total: $<span id="cart-total">0.00</span></div>
+        <button id="checkout-btn" onclick="openCheckout()" disabled>CHECKOUT</button>
+      </div>
+    </div>
+
+    <!-- Push Flap at Bottom -->
+    <div class="dispense-flap">PUSH TO COLLECT</div>
+  </div>
+
+  <!-- Checkout Modal -->
+  <div id="checkout-modal" class="modal hidden">
+    <div class="modal-content">
+      <h2>Checkout</h2>
+      <div id="checkout-summary"></div>
+      <p class="final-price">Total Due: $<span id="modal-total">0.00</span></p>
+
+      <label for="pickup-time"><strong>Select Cafeteria Pickup Time:</strong></label>
+      <select id="pickup-time">
+        <option value="Breakfast (Cafeteria)">Breakfast (Cafeteria)</option>
+        <option value="B-Lunch (Cafeteria)">B-Lunch (Cafeteria)</option>
+      </select>
+
+      <div class="modal-actions">
+        <button class="btn-cancel" onclick="closeCheckout()">Back</button>
+        <button class="btn-submit" id="submit-order-btn" onclick="submitOrder()">Place Order</button>
+      </div>
+      <p id="status-msg"></p>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

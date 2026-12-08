@@ -4,72 +4,116 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Virtual Vending Machine</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 
-  <div class="vending-machine">
-    <!-- Glass Display Window -->
-    <div class="glass-window" id="shelf-grid">
-      <!-- Sodas load here from stock.json -->
-    </div>
-
-    <!-- Side Control Panel -->
-    <div class="control-panel">
-      <div class="brand-header">VIRTUAL VENDING</div>
+  <!-- SCREEN 1: VENDING MACHINE -->
+  <div id="machine-screen" class="screen">
+    <div class="vending-cabinet">
       
-      <!-- Digital Screen -->
-      <div class="led-display" id="led-screen">ENTER CODE</div>
-
-      <!-- Keypad -->
-      <div class="keypad">
-        <button onclick="pressKey('A')">A</button>
-        <button onclick="pressKey('B')">B</button>
-        <button onclick="pressKey('C')">C</button>
-        <button onclick="pressKey('1')">1</button>
-        <button onclick="pressKey('2')">2</button>
-        <button onclick="pressKey('3')">3</button>
-        <button class="btn-clear" onclick="clearCode()">CLR</button>
-        <button class="btn-add" onclick="addSelection()">ADD</button>
+      <!-- Top Marquee Header -->
+      <div class="marquee">
+        <div class="marquee-text">REFRESHMENT CENTER</div>
+        <div class="marquee-sub">SELECT ITEM CODE ON KEYPAD</div>
       </div>
 
-      <!-- Cart Summary -->
-      <div class="cart-box">
-        <h4>Your Order (<span id="cart-count">0</span>)</h4>
-        <ul id="cart-list"></ul>
-        <div class="cart-total">Total: $<span id="cart-total">0.00</span></div>
-        <button id="checkout-btn" onclick="openCheckout()" disabled>CHECKOUT</button>
+      <div class="machine-body">
+        <!-- Left Glass Display -->
+        <div class="glass-case">
+          <div class="glass-glare"></div>
+          <div class="shelf-grid" id="shelf-grid">
+            <!-- Sodas render here from stock.json -->
+          </div>
+        </div>
+
+        <!-- Right Stainless Control Console -->
+        <div class="control-console">
+          <div class="console-section">
+            <div class="section-label">DIGITAL DISPLAY</div>
+            <div class="lcd-bezel">
+              <div class="lcd-screen" id="led-screen">ENTER CODE</div>
+            </div>
+          </div>
+
+          <div class="console-section">
+            <div class="section-label">KEYPAD</div>
+            <div class="keypad">
+              <button type="button" onclick="pressKey('A')">A</button>
+              <button type="button" onclick="pressKey('B')">B</button>
+              <button type="button" onclick="pressKey('C')">C</button>
+              <button type="button" onclick="pressKey('1')">1</button>
+              <button type="button" onclick="pressKey('2')">2</button>
+              <button type="button" onclick="pressKey('3')">3</button>
+              <button type="button" class="btn-clear" onclick="clearCode()">CLR</button>
+              <button type="button" class="btn-add" onclick="addSelection()">SELECT</button>
+            </div>
+          </div>
+
+          <!-- Active Selection / Tray -->
+          <div class="console-section tray-section">
+            <div class="section-label">SELECTED ITEMS (<span id="cart-count">0</span>)</div>
+            <ul id="cart-list"></ul>
+            <div class="tray-footer">
+              <div class="total-readout">
+                <span>TOTAL</span>
+                <span>$<span id="cart-total">0.00</span></span>
+              </div>
+              <button type="button" id="checkout-btn" onclick="goToCheckout()" disabled>CHECKOUT</button>
+            </div>
+          </div>
+        </div>
       </div>
+
+      <!-- Bottom Dispensing Chute -->
+      <div class="delivery-bay">
+        <div class="delivery-flap">
+          <span>PUSH TO COLLECT</span>
+        </div>
+      </div>
+
     </div>
-
-    <!-- Push Flap at Bottom -->
-    <div class="dispense-flap">PUSH TO COLLECT</div>
   </div>
 
-  <!-- Checkout Modal -->
-  <div id="checkout-modal" class="modal hidden">
-    <div class="modal-content">
-      <h2>Checkout</h2>
-      <div id="checkout-summary"></div>
-      <p class="final-price">Total Due: $<span id="modal-total">0.00</span></p>
-
-      <label for="customer-name"><strong>Your Name:</strong></label>
-      <input type="text" id="customer-name" placeholder="Enter your full name" required>
-
-      <label for="pickup-time"><strong>Select Cafeteria Pickup Time:</strong></label>
-      <select id="pickup-time">
-        <option value="Breakfast (Cafeteria)">Breakfast (Cafeteria)</option>
-        <option value="B-Lunch (Cafeteria)">B-Lunch (Cafeteria)</option>
-      </select>
-
-      <div class="modal-actions">
-        <button class="btn-cancel" onclick="closeCheckout()">Back</button>
-        <button class="btn-submit" id="submit-order-btn" onclick="submitOrder()">Place Order</button>
+  <!-- SCREEN 2: DEDICATED CHECKOUT SCREEN -->
+  <div id="checkout-screen" class="screen hidden">
+    <div class="checkout-panel">
+      <div class="checkout-header">
+        <button type="button" class="btn-back" onclick="goToMachine()">&larr; BACK TO MACHINE</button>
+        <h2>ORDER CHECKOUT</h2>
       </div>
-      <p id="status-msg"></p>
+
+      <div class="receipt-box">
+        <div class="receipt-title">ORDER SUMMARY</div>
+        <div id="checkout-items-list"></div>
+        <div class="receipt-divider"></div>
+        <div class="receipt-total">
+          <span>TOTAL DUE</span>
+          <span>$<span id="checkout-total">0.00</span></span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="customer-name">STUDENT / CUSTOMER NAME</label>
+        <input type="text" id="customer-name" placeholder="Enter your full name" autocomplete="off">
+      </div>
+
+      <div class="form-group">
+        <label for="pickup-time">CAFETERIA PICKUP WINDOW</label>
+        <select id="pickup-time">
+          <option value="Breakfast (Cafeteria)">Breakfast (Cafeteria)</option>
+          <option value="B-Lunch (Cafeteria)">B-Lunch (Cafeteria)</option>
+        </select>
+      </div>
+
+      <div id="status-msg" class="status-banner"></div>
+
+      <button type="button" id="submit-order-btn" class="btn-confirm" onclick="submitOrder()">
+        SUBMIT ORDER
+      </button>
     </div>
   </div>
 
- <script src="script.js?v=6"></script>
+  <script src="script.js?v=7"></script>
 </body>
 </html>

@@ -1,8 +1,5 @@
-// Your exact pre-filled Google Form link
-const PREFILLED_FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSfDI42dMMnBYtdRuPzyNfomB-WFyy_ndr0G88-ny3bBxRb1Hw/viewform?usp=pp_url&entry.217567430=NAME&entry.1629560671=TIME&entry.285189221=ITEMS&entry.1387220891=DETAILS";
-
-// Automatically build the submission endpoint from your link
-const GOOGLE_FORM_ENDPOINT = PREFILLED_FORM_URL.split("/viewform")[0] + "/formResponse";
+const FORM_ID = "1FAIpQLSfDI42dMMnBYtdRuPzyNfomB-WFyy_ndr0G88-ny3bBxRb1Hw";
+const GOOGLE_FORM_ENDPOINT = `https://google.com{FORM_ID}/formResponse`;
 
 let stock = [];
 let currentCode = "";
@@ -99,7 +96,7 @@ function openCheckout() {
   
   summary.innerHTML = `<p><strong>Items (${cart.length}):</strong> ${cart.map(i => i.name).join(', ')}</p>`;
   document.getElementById('modal-total').innerText = total.toFixed(2);
-  document.getElementById('status-msg').innerText = "";
+  document.getElementById('status-msg').innerHTML = "";
   document.getElementById('checkout-modal').classList.remove('hidden');
 }
 
@@ -121,41 +118,70 @@ function submitOrder() {
   const totalItems = cart.length;
   const totalPrice = cart.reduce((sum, item) => sum + item.price, 0).toFixed(2);
   const itemNames = cart.map(i => i.name).join(", ");
+  const orderSummary = `${itemNames} ($${totalPrice})`;
 
   const btn = document.getElementById('submit-order-btn');
   btn.disabled = true;
   statusMsg.style.color = "#333";
   statusMsg.innerText = "Sending order...";
 
-  const formData = new URLSearchParams();
-  formData.append("entry.217567430", customerName);
-  formData.append("entry.1629560671", pickupTime);
-  formData.append("entry.285189221", totalItems);
-  formData.append("entry.1387220891", `${itemNames} ($${totalPrice})`);
+  // Create hidden iframe target
+  let iframe = document.getElementById('hidden-form-target');
+  if (!iframe) {
+    iframe = document.createElement('iframe');
+    iframe.name = 'hidden-form-target';
+    iframe.id = 'hidden-form-target';
+    iframe.style.display = 'none';
+    document.body.appendChild(iframe);
+  }
 
-  fetch(GOOGLE_FORM_ENDPOINT, {
-    method: "POST",
-    mode: "no-cors",
-    headers: {
-      "Content-Type": "application/x-www-form-urlencoded"
-    },
-    body: formData.toString()
-  })
-  .then(() => {
+  // Build real HTML form with Google's required hidden metadata fields
+  const form = document.createElement('form');
+  form.action = GOOGLE_FORM_ENDPOINT;
+  form.method = 'POST';
+  form.target = 'hidden-form-target';
+
+  const fields = {
+    "entry.217567430": customerName,
+    "entry.1629560671": pickupTime,
+    "entry.285189221": totalItems,
+    "entry.1387220891": orderSummary,
+    "fvv": "1",
+    "pageHistory": "0"
+  };
+
+  for (const [key, value] of Object.entries(fields)) {
+    const input = document.createElement('input');
+    input.type = 'hidden';
+    input.name = key;
+    input.value = value;
+    form.appendChild(input);
+  }
+
+  document.body.appendChild(form);
+  form.submit();
+  document.body.removeChild(form);
+
+  // Build direct test URL so you can inspect or click it if needed
+  const params = new URLSearchParams({
+    "entry.217567430": customerName,
+    "entry.1629560671": pickupTime,
+    "entry.285189221": totalItems,
+    "entry.1387220891": orderSummary,
+    "submit": "Submit"
+  });
+  const directTestLink = `${GOOGLE_FORM_ENDPOINT}?${params.toString()}`;
+
+  setTimeout(() => {
     statusMsg.style.color = "#27ae60";
-    statusMsg.innerText = `✅ Order sent for ${customerName}! Pick up at ${pickupTime}`;
+    statusMsg.innerHTML = `
+      ✅ Order sent for ${customerName}!<br>
+      <small><a href="${directTestLink}" target="_blank" style="color:#2980b9;">Verify built link</a></small>
+    `;
     cart = [];
     document.getElementById('customer-name').value = "";
     renderCart();
     updateScreen("THANK YOU!");
-    setTimeout(() => {
-      closeCheckout();
-      btn.disabled = false;
-    }, 2000);
-  })
-  .catch(() => {
-    statusMsg.style.color = "#e74c3c";
-    statusMsg.innerText = "Error sending order. Please try again.";
     btn.disabled = false;
-  });
+  }, 700);
 }

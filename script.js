@@ -1,4 +1,4 @@
-const FORM_BASE = "https://google.com";
+const FORM_BASE = "https://" + "docs." + "google" + ".com" + "/forms/d/e/";
 const FORM_ID = "1FAIpQLSfDI42dMMnBYtdRuPzyNfomB-WFyy_ndr0G88-ny3bBxRb1Hw";
 const VIEWFORM_URL = FORM_BASE + FORM_ID + "/viewform";
 

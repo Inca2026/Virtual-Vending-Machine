@@ -1,12 +1,8 @@
-// ==========================================
-// GOOGLE FORM CONFIGURATION (READY TO USE)
-// ==========================================
-const GOOGLE_FORM_URL = "https://google.com";
-const ENTRY_CUSTOMER_NAME = "entry.217567430";
-const ENTRY_PICKUP_TIME   = "entry.1629560671";
-const ENTRY_TOTAL_ITEMS   = "entry.285189221";
-const ENTRY_ORDER_DETAILS = "entry.1387220891";
-// ==========================================
+// Your exact pre-filled Google Form link
+const PREFILLED_FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSfDI42dMMnBYtdRuPzyNfomB-WFyy_ndr0G88-ny3bBxRb1Hw/viewform?usp=pp_url&entry.217567430=NAME&entry.1629560671=TIME&entry.285189221=ITEMS&entry.1387220891=DETAILS";
+
+// Automatically build the submission endpoint from your link
+const GOOGLE_FORM_ENDPOINT = PREFILLED_FORM_URL.split("/viewform")[0] + "/formResponse";
 
 let stock = [];
 let currentCode = "";
@@ -132,15 +128,18 @@ function submitOrder() {
   statusMsg.innerText = "Sending order...";
 
   const formData = new URLSearchParams();
-  formData.append(ENTRY_CUSTOMER_NAME, customerName);
-  formData.append(ENTRY_PICKUP_TIME, pickupTime);
-  formData.append(ENTRY_TOTAL_ITEMS, totalItems);
-  formData.append(ENTRY_ORDER_DETAILS, `${itemNames} ($${totalPrice})`);
+  formData.append("entry.217567430", customerName);
+  formData.append("entry.1629560671", pickupTime);
+  formData.append("entry.285189221", totalItems);
+  formData.append("entry.1387220891", `${itemNames} ($${totalPrice})`);
 
-  fetch(GOOGLE_FORM_URL, {
+  fetch(GOOGLE_FORM_ENDPOINT, {
     method: "POST",
     mode: "no-cors",
-    body: formData
+    headers: {
+      "Content-Type": "application/x-www-form-urlencoded"
+    },
+    body: formData.toString()
   })
   .then(() => {
     statusMsg.style.color = "#27ae60";
@@ -156,7 +155,7 @@ function submitOrder() {
   })
   .catch(() => {
     statusMsg.style.color = "#e74c3c";
-    statusMsg.innerText = "Error sending order. Check Form URL.";
+    statusMsg.innerText = "Error sending order. Please try again.";
     btn.disabled = false;
   });
 }
